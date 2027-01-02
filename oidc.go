@@ -308,7 +308,7 @@ func (o *OIDCClientEncrypted) Exchange(ctx context.Context, code string, options
 		return nil, errors.New("no id_token field in oauth2 token")
 	}
 
-	parsedJWE, err := jose.ParseEncrypted(rawIDToken, allowedKeyAlgorithms, allowedContentEncryptions)
+	parsedJWE, err := jose.ParseEncryptedCompact(rawIDToken, allowedKeyAlgorithms, allowedContentEncryptions)
 	if err != nil {
 		return nil, fmt.Errorf("unable to parse encrypted id_token: %w", err)
 	}

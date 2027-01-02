@@ -235,7 +235,7 @@ var _ = Describe("utils tests", func() {
 			compact, err := obj.CompactSerialize()
 			Expect(err).To(BeNil())
 
-			_, err = jose.ParseEncrypted(compact, allowedKeyAlgorithms, allowedContentEncryptions)
+			_, err = jose.ParseEncryptedCompact(compact, allowedKeyAlgorithms, allowedContentEncryptions)
 			Expect(err).NotTo(BeNil())
 		})
 

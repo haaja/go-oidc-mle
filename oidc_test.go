@@ -1229,8 +1229,7 @@ var _ = Describe("OIDCClientEncrypted tests", func() {
 			ctx := context.Background()
 			client, err := NewClientMLE(context.WithValue(ctx, oauth2.HTTPClient, mockClient), &config)
 
-			Expect(err).NotTo(BeNil())
-			Expect(err.Error()).To(Equal("go-jose/go-jose: unsupported key type/format"))
+			Expect(err).To(MatchError(jose.ErrUnsupportedKeyType))
 			Expect(client).To(BeNil())
 		})
 
@@ -1273,8 +1272,8 @@ var _ = Describe("OIDCClientEncrypted tests", func() {
 			ctx := context.Background()
 			client, err := NewClientMLE(context.WithValue(ctx, oauth2.HTTPClient, mockClient), &config)
 
-			Expect(err).NotTo(BeNil())
-			Expect(err.Error()).To(Equal("unable to unmarshal keys: go-jose/go-jose: unsupported key type/format"))
+			Expect(err).To(MatchError(jose.ErrUnsupportedKeyType))
+			Expect(err.Error()).To(HavePrefix("unable to unmarshal keys: "))
 			Expect(client).To(BeNil())
 		})
 	})
@@ -1381,7 +1380,7 @@ var _ = Describe("OIDCClientEncrypted tests", func() {
 			// TODO: For now we just decrypt the payload and check that the content is correct as mocking the
 			//      jose.JSONWebEncryption is not straightforward due to random iv etc. being private fields.
 			parts := strings.Split(url, "=")
-			parsedJWE, err := jose.ParseEncrypted(parts[1], allowedKeyAlgorithms, allowedContentEncryptions)
+			parsedJWE, err := jose.ParseEncryptedCompact(parts[1], allowedKeyAlgorithms, allowedContentEncryptions)
 			Expect(err).To(BeNil())
 
 			decryptedPayload, err := parsedJWE.Decrypt(remoteEncKey)
@@ -1407,7 +1406,7 @@ var _ = Describe("OIDCClientEncrypted tests", func() {
 
 			parsedURL, err := url.Parse(authURL)
 			Expect(err).To(BeNil())
-			parsedJWE, err := jose.ParseEncrypted(parsedURL.Query().Get("request"), allowedKeyAlgorithms, allowedContentEncryptions)
+			parsedJWE, err := jose.ParseEncryptedCompact(parsedURL.Query().Get("request"), allowedKeyAlgorithms, allowedContentEncryptions)
 			Expect(err).To(BeNil())
 
 			decryptedPayload, err := parsedJWE.Decrypt(remoteEncKey)
@@ -1454,7 +1453,7 @@ var _ = Describe("OIDCClientEncrypted tests", func() {
 			Expect(json.Unmarshal(headerBytes, &header)).To(BeNil())
 			Expect(header["enc"]).To(Equal("A256GCM"))
 
-			parsedJWE, err := jose.ParseEncrypted(rawRequest, allowedKeyAlgorithms, allowedContentEncryptions)
+			parsedJWE, err := jose.ParseEncryptedCompact(rawRequest, allowedKeyAlgorithms, allowedContentEncryptions)
 			Expect(err).To(BeNil())
 			_, err = parsedJWE.Decrypt(remoteEncKey)
 			Expect(err).To(BeNil())
